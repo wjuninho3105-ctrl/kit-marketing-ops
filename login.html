@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entrar · KIT Marketing Ops</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/js/tailwind-config.js"></script>
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body class="min-h-screen flex items-center justify-center bg-paper px-4" style="background-image: radial-gradient(circle at 15% 20%, #fbe1dc 0%, transparent 45%), radial-gradient(circle at 85% 85%, #fbe1dc 0%, transparent 40%);">
+
+  <div class="w-full max-w-[420px]">
+    <div class="flex flex-col items-center justify-center mb-8">
+      <!-- Logo KIT — réplica SVG do manual (substituir pelo vetor oficial quando disponível) -->
+      <svg class="h-[72px] w-auto" viewBox="0 0 220 120" role="img" aria-label="KIT">
+        <g transform="rotate(-6 110 60)">
+          <path fill="#CC1505" fill-rule="evenodd"
+            d="M10,60a100,52 0 1,0 200,0a100,52 0 1,0 -200,0ZM31,53a86,41 0 1,0 172,0a86,41 0 1,0 -172,0Z"/>
+        </g>
+        <text x="110" y="80" text-anchor="middle"
+          font-family="Poppins, 'Arial Black', Arial, sans-serif" font-weight="800"
+          font-size="58" letter-spacing="0" fill="#100E0E">KIT</text>
+      </svg>
+      <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400 mt-2.5">Marketing Ops</p>
+    </div>
+
+    <div class="surface-card p-8 animate-fade-in">
+      <h1 class="text-lg font-display font-semibold text-slate-900">Entrar na plataforma</h1>
+      <p class="text-sm text-slate-500 mt-1 mb-6">Acesse com as credenciais da sua equipe.</p>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="form-label small text-slate-600 fw-medium">E-mail</label>
+          <input type="email" class="form-control" placeholder="voce@empresa.com.br" value="wagner.melo@produtoskit.com.br" required>
+        </div>
+        <div>
+          <label class="form-label small text-slate-600 fw-medium">Senha</label>
+          <input type="password" class="form-control" placeholder="••••••••" value="senha-demo" required>
+        </div>
+
+        <div class="flex items-center justify-between text-sm pt-1">
+          <label class="flex items-center gap-2 text-slate-500 select-none">
+            <input type="checkbox" class="form-check-input mt-0" checked> Manter conectado
+          </label>
+          <a href="#" id="forgot-link" class="text-brand-600 font-medium hover:text-brand-700">Esqueci minha senha</a>
+        </div>
+
+        <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-lg py-2.5 transition-colors focus-ring mt-2 flex items-center justify-center gap-2">
+          <span id="login-spinner" class="spinner hidden"></span>
+          <span id="login-btn-label">Entrar</span>
+        </button>
+      </form>
+    </div>
+
+    <p class="text-center text-xs text-slate-400 mt-6">Mockup de navegação — Fase 1 · uso interno da equipe</p>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="assets/js/utils.js"></script>
+  <script src="assets/js/components/modal.js"></script>
+  <script src="assets/js/components/toast.js"></script>
+  <script>
+    $(function () {
+      $('#login-form').on('submit', function (e) {
+        e.preventDefault();
+        $('#login-spinner').removeClass('hidden');
+        $('#login-btn-label').text('Entrando...');
+        setTimeout(function () { window.location.href = 'dashboard.html'; }, 500);
+      });
+
+      $('#forgot-link').on('click', function (e) {
+        e.preventDefault();
+        Modal.alert({
+          title: 'Recuperação de senha',
+          message: 'Em um ambiente real, enviaríamos um e-mail com o link de redefinição de senha para o endereço informado.',
+          variant: 'info',
+          okText: 'Entendi',
+        });
+      });
+    });
+  </script>
+</body>
+</html>

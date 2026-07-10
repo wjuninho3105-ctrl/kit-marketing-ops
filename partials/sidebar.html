@@ -1,0 +1,52 @@
+<div class="h-full flex flex-col bg-white border-r border-slate-100">
+  <div class="h-[64px] flex items-center px-4 border-b border-slate-100 flex-shrink-0 overflow-hidden">
+    <!-- Logo KIT — réplica SVG do manual (wordmark + elipse dinâmica).
+         Substituir pelo arquivo vetorial oficial quando o marketing disponibilizar. -->
+    <svg class="logo-kit flex-shrink-0" viewBox="0 0 220 120" role="img" aria-label="KIT">
+      <g transform="rotate(-6 110 60)">
+        <path fill="#CC1505" fill-rule="evenodd"
+          d="M10,60a100,52 0 1,0 200,0a100,52 0 1,0 -200,0ZM31,53a86,41 0 1,0 172,0a86,41 0 1,0 -172,0Z"/>
+      </g>
+      <text x="110" y="80" text-anchor="middle"
+        font-family="Poppins, 'Arial Black', Arial, sans-serif" font-weight="800"
+        font-size="58" letter-spacing="0" fill="#100E0E">KIT</text>
+    </svg>
+    <span class="sidebar-logo-text ml-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400 whitespace-nowrap">Marketing Ops</span>
+  </div>
+
+  <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+    <p class="sidebar-section-title text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-3 mb-2">Principal</p>
+
+    <a href="dashboard.html" data-nav="dashboard" class="sidebar-link">
+      <i class="bi bi-speedometer2 sidebar-icon"></i>
+      <span class="sidebar-label">Dashboard</span>
+    </a>
+    <a href="clientes.html" data-nav="clientes" class="sidebar-link">
+      <i class="bi bi-people sidebar-icon"></i>
+      <span class="sidebar-label">Clientes</span>
+    </a>
+    <a href="campanhas.html" data-nav="campanhas" class="sidebar-link">
+      <i class="bi bi-megaphone sidebar-icon"></i>
+      <span class="sidebar-label">Campanhas</span>
+    </a>
+    <a href="posts.html" data-nav="posts" class="sidebar-link">
+      <i class="bi bi-calendar3 sidebar-icon"></i>
+      <span class="sidebar-label">Posts &amp; Social</span>
+    </a>
+    <a href="tarefas.html" data-nav="tarefas" class="sidebar-link">
+      <i class="bi bi-kanban sidebar-icon"></i>
+      <span class="sidebar-label">Tarefas &amp; Projetos</span>
+    </a>
+    <a href="relatorios.html" data-nav="relatorios" class="sidebar-link">
+      <i class="bi bi-bar-chart-line sidebar-icon"></i>
+      <span class="sidebar-label">Relatórios</span>
+    </a>
+  </nav>
+
+  <div class="p-3 border-t border-slate-100 flex-shrink-0">
+    <button id="sidebar-toggle" type="button" class="sidebar-link w-full">
+      <i class="bi bi-chevron-double-left sidebar-icon" id="sidebar-toggle-icon"></i>
+      <span class="sidebar-label">Recolher menu</span>
+    </button>
+  </div>
+</div>

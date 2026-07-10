@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Inspetor de PDF (dev)</title>
+<style>
+  body { margin: 0; background: #2b2b2b; font-family: system-ui, sans-serif; }
+  #bar { position: sticky; top: 0; display: flex; gap: 8px; align-items: center; padding: 6px 10px; background: #1c1c1c; color: #eee; font-size: 13px; z-index: 10; }
+  #bar input { width: 64px; padding: 2px 6px; }
+  #bar button { padding: 2px 10px; cursor: pointer; }
+  #status { color: #7fdc7f; }
+  canvas { display: block; margin: 0 auto; box-shadow: 0 0 20px #0008; }
+</style>
+</head>
+<body>
+<!-- Ferramenta de desenvolvimento: renderiza páginas de um PDF (ex.: Manual da Marca)
+     para conferência visual. Uso:
+       1. Sirva a pasta do PDF:  powershell -File tools/serve.ps1 -Port 8081 -Root "C:\caminho\da\pasta"
+       2. Abra:  pdf-inspector.html?src=http://localhost:8081/arquivo.pdf&page=20&w=1200 -->
+<div id="bar">
+  <button id="prev">◀</button>
+  <input id="pg" type="number" min="1" value="1">
+  <button id="next">▶</button>
+  <span id="status">carregando...</span>
+</div>
+<canvas id="cv"></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  var params = new URLSearchParams(location.search);
+  var src = params.get('src');
+  var targetW = parseInt(params.get('w') || '1200', 10);
+  var current = parseInt(params.get('page') || '1', 10);
+  window.pdfReady = false;
+
+  if (!src) {
+    document.getElementById('status').textContent = 'informe ?src=URL_do_PDF';
+  } else {
+    var loadingTask = pdfjsLib.getDocument(src);
+    window.renderPage = function (n) {
+      window.pdfReady = false;
+      return loadingTask.promise.then(function (pdf) {
+        n = Math.max(1, Math.min(pdf.numPages, n));
+        current = n;
+        document.getElementById('pg').value = n;
+        return pdf.getPage(n).then(function (page) {
+          var vp1 = page.getViewport({ scale: 1 });
+          var vp = page.getViewport({ scale: targetW / vp1.width });
+          var cv = document.getElementById('cv');
+          cv.width = vp.width; cv.height = vp.height;
+          return page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise.then(function () {
+            document.getElementById('status').textContent = 'pg ' + n + '/' + pdf.numPages;
+            window.pdfReady = true;
+          });
+        });
+      }).catch(function (e) {
+        document.getElementById('status').textContent = 'ERRO: ' + e.message;
+      });
+    };
+    document.getElementById('prev').onclick = function () { window.renderPage(current - 1); };
+    document.getElementById('next').onclick = function () { window.renderPage(current + 1); };
+    document.getElementById('pg').onchange = function () { window.renderPage(parseInt(this.value, 10) || 1); };
+    window.renderPage(current);
+  }
+</script>
+</body>
+</html>

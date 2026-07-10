@@ -1,0 +1,468 @@
+/* ==========================================================================
+   Marketing Ops — Mockup — estilos compartilhados
+   Tailwind (via CDN) cobre layout/utilitários. Este arquivo cobre o que
+   utilitários não alcançam: tokens, sidebar, drawer, modal, toast,
+   microanimações e overrides pontuais de bibliotecas de terceiros.
+   ========================================================================== */
+
+:root {
+  --sidebar-w-expanded: 264px;
+  --sidebar-w-collapsed: 76px;
+  --topbar-h: 64px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html, body {
+  background-color: #f4f1f1;
+  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Scrollbar discreta, no estilo dos dashboards modernos */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 8px; }
+*::-webkit-scrollbar-thumb:hover { background-color: #94a3b8; }
+
+.focus-ring:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #cc1505;
+}
+
+/* ==========================================================================
+   Layout: sidebar + topbar + main
+   ========================================================================== */
+
+#app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+#sidebar {
+  width: var(--sidebar-w-expanded);
+  flex-shrink: 0;
+  transition: width .2s var(--ease-out);
+}
+#sidebar.collapsed { width: var(--sidebar-w-collapsed); }
+
+#sidebar .sidebar-label {
+  transition: opacity .15s var(--ease-out), width .15s var(--ease-out);
+  white-space: nowrap;
+  overflow: hidden;
+}
+#sidebar.collapsed .sidebar-label { opacity: 0; width: 0; }
+#sidebar.collapsed .sidebar-logo-text { opacity: 0; width: 0; margin-left: 0; }
+#sidebar.collapsed .sidebar-section-title { opacity: 0; height: 0; margin: 0; }
+
+/* Logo KIT (réplica SVG do manual) — encolhe junto com a sidebar,
+   respeitando o tamanho mínimo de redução definido no manual */
+.logo-kit {
+  height: 40px;
+  width: auto;
+  transition: height .2s var(--ease-out);
+}
+#sidebar.collapsed .logo-kit { height: 25px; }
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .55rem .75rem;
+  border-radius: .6rem;
+  color: #475569;
+  font-size: .875rem;
+  font-weight: 500;
+  transition: background-color .15s var(--ease-out), color .15s var(--ease-out), transform .1s var(--ease-out);
+  position: relative;
+}
+.sidebar-link:hover { background-color: #f1f5f9; color: #1e293b; }
+.sidebar-link:active { transform: scale(0.98); }
+.sidebar-link.active {
+  background-color: #fbe1dc;
+  color: #a71104;
+}
+.sidebar-link.active .sidebar-icon { color: #cc1505; }
+.sidebar-link .sidebar-icon {
+  font-size: 1.125rem;
+  width: 1.5rem;
+  text-align: center;
+  flex-shrink: 0;
+  color: #64748b;
+}
+
+#sidebar { position: sticky; top: 0; height: 100vh; z-index: 30; }
+
+#main-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 1023px) {
+  #sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    width: var(--sidebar-w-expanded) !important;
+    transform: translateX(-100%);
+    transition: transform .25s var(--ease-out);
+    z-index: 50;
+  }
+  #sidebar.mobile-open { transform: translateX(0); }
+}
+
+#sidebar-mobile-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, .45);
+  z-index: 40;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s var(--ease-out);
+}
+#sidebar-mobile-backdrop.is-open { opacity: 1; pointer-events: auto; }
+
+#topbar {
+  height: var(--topbar-h);
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Cards / superfícies genéricas
+   ========================================================================== */
+
+.surface-card {
+  background: #fff;
+  border: 1px solid #eef1f6;
+  border-radius: .9rem;
+  box-shadow: 0 1px 2px 0 rgba(15,23,42,.04), 0 1px 3px 0 rgba(15,23,42,.06);
+  transition: box-shadow .15s var(--ease-out), transform .15s var(--ease-out);
+}
+.surface-card.hoverable:hover {
+  box-shadow: 0 4px 16px -4px rgba(15,23,42,.12);
+  transform: translateY(-1px);
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .01em;
+  padding: .2rem .55rem;
+  border-radius: 999px;
+  line-height: 1.4;
+}
+.status-pill .dot { width: .4rem; height: .4rem; border-radius: 999px; }
+
+.status-pill--success { background: #ecfdf5; color: #047857; }
+.status-pill--success .dot { background: #10b981; }
+.status-pill--warning { background: #fffbeb; color: #b45309; }
+.status-pill--warning .dot { background: #f59e0b; }
+.status-pill--danger { background: #fef2f2; color: #b91c1c; }
+.status-pill--danger .dot { background: #ef4444; }
+.status-pill--neutral { background: #f1f5f9; color: #475569; }
+.status-pill--neutral .dot { background: #94a3b8; }
+.status-pill--info { background: #eff6ff; color: #1d4ed8; }
+.status-pill--info .dot { background: #3b82f6; }
+
+/* ==========================================================================
+   Drawer (painel lateral) — CRUD e drilldown
+   ========================================================================== */
+
+#drawer-root {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, .45);
+  opacity: 0;
+  transition: opacity .2s var(--ease-out);
+  pointer-events: none;
+}
+.drawer-backdrop.is-open { opacity: 1; pointer-events: auto; }
+
+.drawer-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  background: #fff;
+  box-shadow: -16px 0 40px -12px rgba(15,23,42,.25);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform .28s var(--ease-out);
+  pointer-events: auto;
+  max-width: 96vw;
+}
+.drawer-panel.is-open { transform: translateX(0); }
+
+.drawer-w-sm { width: 420px; }
+.drawer-w-md { width: 560px; }
+.drawer-w-lg { width: 720px; }
+.drawer-w-xl { width: 920px; }
+.drawer-w-80 { width: 80vw; }
+
+.drawer-header {
+  flex-shrink: 0;
+  border-bottom: 1px solid #eef1f6;
+}
+.drawer-footer {
+  flex-shrink: 0;
+  border-top: 1px solid #eef1f6;
+  background: #fafbfc;
+}
+.drawer-body { flex: 1; overflow-y: auto; }
+
+/* ==========================================================================
+   Modal — confirmações e alertas customizados (substitui alert/confirm nativos)
+   ========================================================================== */
+
+#modal-root {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, .5);
+  opacity: 0;
+  transition: opacity .18s var(--ease-out);
+  pointer-events: none;
+}
+.modal-backdrop.is-open { opacity: 1; pointer-events: auto; }
+
+.modal-card {
+  position: relative;
+  width: 420px;
+  max-width: 92vw;
+  background: #fff;
+  border-radius: 1rem;
+  box-shadow: 0 24px 60px -12px rgba(15,23,42,.35);
+  opacity: 0;
+  transform: scale(.96) translateY(4px);
+  transition: opacity .18s var(--ease-out), transform .18s var(--ease-out);
+  pointer-events: auto;
+}
+.modal-card.is-open { opacity: 1; transform: scale(1) translateY(0); }
+
+/* ==========================================================================
+   Toast — feedback de ações (sucesso, erro, info)
+   ========================================================================== */
+
+#toast-root {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.25rem;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+  width: 340px;
+  max-width: 92vw;
+}
+
+.toast-item {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+  padding: .8rem .9rem;
+  border-radius: .75rem;
+  background: #fff;
+  border: 1px solid #eef1f6;
+  box-shadow: 0 10px 30px -8px rgba(15,23,42,.18);
+  animation: toast-in .25s var(--ease-out);
+}
+.toast-item.is-leaving {
+  opacity: 0;
+  transform: translateX(12px);
+  transition: opacity .18s var(--ease-out), transform .18s var(--ease-out);
+}
+
+/* ==========================================================================
+   Dropdowns de topo (cliente, notificações, conta) — via Bootstrap JS
+   sem o CSS padrão do Bootstrap, estilizado no padrão Tailwind do projeto
+   ========================================================================== */
+
+.pop-menu {
+  background: #fff;
+  border: 1px solid #eef1f6;
+  border-radius: .85rem;
+  box-shadow: 0 12px 32px -8px rgba(15,23,42,.18);
+  animation: scale-in .16s var(--ease-out);
+  transform-origin: top right;
+}
+
+.notif-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: .55rem;
+  height: .55rem;
+  border-radius: 999px;
+  background: #ef4444;
+  border: 2px solid #fff;
+}
+
+/* ==========================================================================
+   Tabs (dentro de drawers)
+   ========================================================================== */
+
+.tab-trigger {
+  font-size: .8rem;
+  font-weight: 600;
+  color: #64748b;
+  padding: .55rem .2rem;
+  border-bottom: 2px solid transparent;
+  transition: color .15s var(--ease-out), border-color .15s var(--ease-out);
+}
+.tab-trigger:hover { color: #334155; }
+.tab-trigger--active { color: #a71104; border-color: #cc1505; }
+
+.chart-metric-btn, .view-toggle-btn { color: #64748b; }
+.chart-metric-btn.active, .view-toggle-btn.active { background: #fff; color: #a71104; box-shadow: 0 1px 2px rgba(15,23,42,.08); }
+
+/* ==========================================================================
+   Barra de progresso
+   ========================================================================== */
+
+.progress-track {
+  width: 100%;
+  height: .4rem;
+  background: #f1f5f9;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #e35f49, #cc1505);
+  border-radius: 999px;
+  transition: width .3s var(--ease-out);
+}
+
+/* ==========================================================================
+   Kanban (tarefas)
+   ========================================================================== */
+
+.kanban-col {
+  background: #f8fafc;
+  border: 1px solid #eef1f6;
+  border-radius: .9rem;
+}
+
+.kanban-card {
+  background: #fff;
+  border: 1px solid #eef1f6;
+  border-radius: .7rem;
+  box-shadow: 0 1px 2px rgba(15,23,42,.04);
+  cursor: grab;
+  transition: box-shadow .15s var(--ease-out), transform .1s var(--ease-out);
+}
+.kanban-card:hover { box-shadow: 0 6px 16px -4px rgba(15,23,42,.14); }
+.kanban-card.ui-sortable-helper { box-shadow: 0 12px 28px -6px rgba(15,23,42,.25); cursor: grabbing; }
+.kanban-placeholder {
+  border: 2px dashed #f6c0b6;
+  border-radius: .7rem;
+  background: #fdf1ef;
+  margin-bottom: .6rem;
+}
+
+/* ==========================================================================
+   FullCalendar — ajustes finos para casar com o padrão visual
+   ========================================================================== */
+
+.fc {
+  --fc-border-color: #eef1f6;
+  --fc-today-bg-color: #fdf1ef;
+  --fc-button-bg-color: #fff;
+  --fc-button-border-color: #e2e8f0;
+  --fc-button-text-color: #334155;
+  --fc-button-active-bg-color: #cc1505;
+  --fc-button-active-border-color: #cc1505;
+  --fc-neutral-bg-color: #f8fafc;
+  font-family: 'Inter', sans-serif;
+  font-size: .825rem;
+}
+.fc .fc-button { text-transform: capitalize; box-shadow: none !important; font-weight: 500; }
+.fc .fc-toolbar-title { font-size: 1.05rem; font-weight: 600; color: #1e293b; }
+.fc-event { cursor: pointer; border: none !important; padding: 1px 4px; }
+.fc-daygrid-event-dot { display: none; }
+
+/* ==========================================================================
+   DataTables — ajustes finos
+   ========================================================================== */
+
+.dataTables_wrapper .dataTables_filter input,
+.dataTables_wrapper .dataTables_length select {
+  border: 1px solid #e2e8f0;
+  border-radius: .5rem;
+  padding: .35rem .6rem;
+  font-size: .825rem;
+}
+table.dataTable thead th {
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: #64748b;
+  border-bottom: 1px solid #eef1f6 !important;
+}
+table.dataTable tbody td { font-size: .85rem; color: #334155; }
+table.dataTable tbody tr { transition: background-color .1s var(--ease-out); }
+table.dataTable tbody tr:hover { background-color: #f8fafc; }
+.dataTables_wrapper .dataTables_paginate .paginate_button {
+  border-radius: .4rem !important;
+  border: none !important;
+  padding: .3rem .6rem !important;
+}
+.dataTables_wrapper .dataTables_paginate .paginate_button.current {
+  background: #fbe1dc !important;
+  color: #a71104 !important;
+}
+
+/* ==========================================================================
+   Skeleton / loading
+   ========================================================================== */
+
+.skeleton {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 37%, #f1f5f9 63%);
+  background-size: 400% 100%;
+  animation: skeleton-loading 1.4s ease infinite;
+  border-radius: .4rem;
+}
+@keyframes skeleton-loading {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+.spinner {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid rgba(255,255,255,.4);
+  border-top-color: #fff;
+  border-radius: 999px;
+  animation: spin .6s linear infinite;
+}
+.spinner--dark {
+  border: 2px solid #e2e8f0;
+  border-top-color: #cc1505;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
